@@ -66,7 +66,7 @@ class MainnetIma(SkaleBase):
 
     @cached_property
     def erc721_wmt(self) -> DepositBoxERC721WithMetadata:
-        return DepositBoxERC721WithMetadata(self, MainnetImaContract.DEPOSIT_BOX_ERC721_WMT)
+        return DepositBoxERC721WithMetadata(self, MainnetImaContract.DEPOSIT_BOX_ERC721_WITH_META)
 
     @cached_property
     def erc1155(self) -> DepositBoxERC1155:
