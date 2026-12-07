@@ -1,5 +1,9 @@
 name: Test
-on: [push, pull_request]
+on: [push]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/develop' && github.sha || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
