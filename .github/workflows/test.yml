@@ -1,5 +1,9 @@
 name: Test
-on: [push, pull_request]
+on: [push]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["develop","beta","master","stable"]'), github.ref_name) && github.sha || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -38,13 +42,11 @@ jobs:
       - name: Deploy manager
         run: |
           bash ./helper-scripts/deploy_manager.sh
-          docker rmi -f skalenetwork/skale-manager:$MANAGER_TAG
 
       - name: Deploy allocator
         if: ${{ matrix.component == 'allocator' }}
         run: |
-          bash ./helper-scripts/deploy_allocator.sh
-          docker rmi -f skalenetwork/skale-allocator:$ALLOCATOR_TAG
+          RUN_ANVIL= bash ./helper-scripts/deploy_allocator.sh
 
       - name: Bootstrap fair-boot contracts
         if: ${{ matrix.component == 'fair' }}
@@ -57,8 +59,7 @@ jobs:
           . ./scripts/export_env.sh
           printenv >> $GITHUB_ENV
           export TARGET=$(bash ./helper-scripts/helper.sh manager_address)
-          bash ./helper-scripts/deploy_fair.sh
-          docker rmi -f skalenetwork/fair-manager:$FAIR_TAG
+          RUN_ANVIL= bash ./helper-scripts/deploy_fair.sh
 
       - name: Show stats before tests
         if: always()
