@@ -2,7 +2,7 @@ name: Test
 on: [push]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/develop' && github.sha || github.ref }}
+  group: ${{ github.workflow }}-${{ contains(fromJSON('["develop","beta","master","stable"]'), github.ref_name) && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
